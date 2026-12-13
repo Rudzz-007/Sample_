@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: aureliaroasters
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aurelia-db
+          property: connectionString
+databases:
+  - name: aurelia-db
+    plan: free
+    region: singapore
+    ipAllowList: []
