@@ -908,7 +908,6 @@ export default function Home() {
         ? cart.map((a) => (a.name === name ? { ...a, qty: a.qty + 1 } : a))
         : [...cart, { name, qty: 1, price, img }],
     );
-    show(true);
   }
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.6, ease }}>
