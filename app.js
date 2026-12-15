@@ -53,7 +53,10 @@ export async function createApp(db) {
           SELECT $3,'reservation',$4,$5::jsonb FROM claimed RETURNING id`,
         [[year,date,time].join(' '),guests,id,contact,JSON.stringify({date,year,time,guests})])
       if(!result.rows.length) return res.status(409).json({error:'Fully booked'})
-    } else if(kind==='pickup') {
+    } else if(kind==='order' || kind==='pickup') {
+      // Older clients only offered pickup.
+      const orderType=kind==='pickup'?'Take Away':details.orderType
+      if(!['Dine In','Take Away'].includes(orderType)) return invalid()
       if(!Array.isArray(details.cart)||!details.cart.length||details.cart.length>50) return invalid()
       const cart=[]
       let total=0
@@ -65,8 +68,8 @@ export async function createApp(db) {
         cart.push({name,qty,price})
       }
       if(total!==details.total) return invalid()
-      await db.query("INSERT INTO requests(id,kind,contact,details) VALUES ($1,'pickup',$2,$3)",
-        [id,contact,JSON.stringify({cart,total})])
+      await db.query("INSERT INTO requests(id,kind,contact,details) VALUES ($1,$2,$3,$4)",
+        [id,kind,contact,JSON.stringify({cart,total,orderType})])
     } else if(kind==='newsletter') {
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) return invalid()
       await db.query("INSERT INTO requests(id,kind,contact,details) VALUES ($1,'newsletter',$2,$3) ON CONFLICT DO NOTHING",

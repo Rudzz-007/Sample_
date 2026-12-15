@@ -12,6 +12,7 @@ import {
 } from "framer-motion";
 import {
   ShoppingBag,
+  Utensils,
   Menu,
   X,
   Bean,
@@ -600,7 +601,7 @@ function Counter({ value, change, min = 0, max = 99 }) {
     </div>
   );
 }
-function Submit({ kind, details, label, onDone }) {
+function Submit({ kind, details, label, onDone, onType }) {
   const [status, set] = useState("");
   return (
     <form
@@ -627,6 +628,22 @@ function Submit({ kind, details, label, onDone }) {
         }
       }}
     >
+      {kind === "order" && (
+        <fieldset disabled={status === "busy"} className="mb-3">
+          <legend className="mb-3 font-medium">How would you like your order?</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {["Dine In", "Take Away"].map((type) => (
+              <label className="order-option" key={type}>
+                <input type="radio" name="orderType" required value={type}
+                  checked={details.orderType === type} onChange={() => onType(type)} />
+                {type === "Dine In" ? <Utensils size={18}/> : <ShoppingBag size={18}/>}
+                {type}
+              </label>
+            ))}
+          </div>
+          <p className="text-sm">Indiranagar · Pay at the café</p>
+        </fieldset>
+      )}
       <input
         name="contact"
         maxLength="140"
@@ -797,6 +814,7 @@ function Footer() {
 function Drawer({ cart, update, close }) {
   const dialog = useRef(),
     [id, set] = useState(""),
+    [orderType, setOrderType] = useState(""),
     total = cart.reduce((s, a) => s + a.price * a.qty, 0);
   useEffect(() => {
     dialog.current.showModal();
@@ -823,8 +841,9 @@ function Drawer({ cart, update, close }) {
         </div>
         {id ? (
           <Success>
-            <h3>Pickup order received</h3>
-            <p>Show #{id} at the counter and pay on collection.</p>
+            <h3>Order received</h3>
+            <p>{orderType} · #{id}</p>
+            <p>Show this number and pay at the counter.</p>
             <button className="btn" onClick={close}>
               Done
             </button>
@@ -854,11 +873,11 @@ function Drawer({ cart, update, close }) {
               <span>Subtotal</span>
               <strong>{money(total)}</strong>
             </div>
-            <p>Pickup at Indiranagar · Pay at the café</p>
             <Submit
-              label="Place Pickup Order"
-              kind="pickup"
-              details={{ cart, total }}
+              label="Place Order"
+              kind="order"
+              onType={setOrderType}
+              details={{ cart, total, orderType }}
               onDone={(id) => {
                 set(id);
                 update([]);

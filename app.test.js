@@ -23,6 +23,18 @@ test('Aurelia storefront and PostgreSQL workflows',async t=>{
     assert.equal((await send('pickup',{cart,total:1})).status,400)
     assert.match((await (await send('pickup',{cart,total:2760})).json()).id,/^[A-F0-9]{8}$/)
   })
+  await t.test('order type is required, validated and saved',async()=>{
+    const order={cart:[{name:'House Espresso',qty:1}],total:160}
+    for(const orderType of [undefined,'Delivery'])
+      assert.equal((await send('order',{...order,orderType})).status,400)
+    for(const orderType of ['Dine In','Take Away']){
+      const response=await send('order',{...order,orderType})
+      assert.equal(response.status,200)
+      const {id}=await response.json()
+      const {rows}=await db.query("SELECT details FROM requests WHERE kind='order' AND upper(left(id,8))=$1",[id])
+      assert.equal(rows[0].details.orderType,orderType)
+    }
+  })
   await t.test('concurrent reservations respect six seats per slot',async()=>{
     const booking={...upcoming()[0],time:'9:00 am',guests:2}
     const results=await Promise.all(Array.from({length:4},()=>send('reservation',booking)))
@@ -33,6 +45,6 @@ test('Aurelia storefront and PostgreSQL workflows',async t=>{
   await t.test('newsletter deduplicates and records persist',async()=>{
     for(const contact of ['TEST@example.org','test@example.org'])
       assert.equal((await send('newsletter',{},contact)).status,200)
-    assert.equal((await db.query("SELECT * FROM requests")).rows.length,6)
+    assert.equal((await db.query("SELECT * FROM requests")).rows.length,8)
   })
 })

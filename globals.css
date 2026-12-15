@@ -1119,3 +1119,35 @@ dialog input {
     background-image: linear-gradient(#0e0b09da, #100a06b5), url(/table.jpg);
   }
 }
+
+.order-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 8px;
+  padding: 14px 4px;
+  border-radius: 30px;
+  border: 1px solid #ebd5b94d;
+  cursor: pointer;
+  font-size: .9rem;
+  transition: background .2s, border-color .2s;
+}
+.order-option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  padding: 0;
+  min-width: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.order-option:has(:checked) {
+  color: #160f0b;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.order-option:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
